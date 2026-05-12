@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎉 Happy Birthday To You! 🎉</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fff0f5; /* Soft pink pastel */
+            --primary: #ff6b81;
+            --secondary: #ffa502;
+            --text-dark: #2f3542;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#ffd1d8 2px, transparent 2px);
+            background-size: 30px 30px;
+            color: var(--text-dark);
+            font-family: 'Nunito', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- Canvas untuk Hujan Confetti --- */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* --- Music Trigger Section --- */
+        .music-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .music-title {
+            font-family: 'Pacifico', cursive;
+            font-size: 3.5rem;
+            color: var(--primary);
+            text-shadow: 2px 2px 0px white, 4px 4px 0px #ffcbd1;
+            margin-bottom: 30px;
+            animation: bounceIn 1.5s ease;
+        }
+
+        .bouncy-btn {
+            background: linear-gradient(135deg, #ff6b81, #ff4757);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.3rem;
+            font-family: 'Fredoka One', cursive;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 107, 129, 0.4), inset 0 -4px 0 rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bouncy-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 5px 10px rgba(255, 107, 129, 0.4), inset 0 -2px 0 rgba(0,0,0,0.1);
+        }
+
+        .bouncy-btn:hover {
+            transform: scale(1.05) translateY(-2px);
+        }
+
+        .scroll-indicator {
+            margin-top: 50px;
+            font-weight: 700;
+            color: var(--primary);
+            opacity: 0;
+            transition: opacity 1s ease;
+            animation: bounce 2s infinite;
+        }
+
+        /* --- Main Hero (Single Photo) --- */
+        .hero-section {
+            padding: 60px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: white;
+            border-top: 5px dashed #ffd1d8;
+            border-bottom: 5px dashed #ffd1d8;
+        }
+
+        .main-photo-wrapper {
+            position: relative;
+            max-width: 450px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .main-photo {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            border: 10px solid white;
+            transform: rotate(-3deg);
+            transition: transform 0.4s ease;
+        }
+
+        .main-photo:hover {
+            transform: rotate(0deg) scale(1.02);
+        }
+
+        .hero-text {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .hero-subtext {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            max-width: 650px;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        /* --- Cute Slider Section --- */
+        .slider-section {
+            padding: 80px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .section-title {
+            font-family: 'Pacifico', cursive;
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 0px white;
+        }
+
+        .slider-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            position: relative;
+            border: 4px solid #fff;
+        }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: fadeZoom 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        .slide img {
+            width: 250px;
+            height: 250px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            border-radius: 20px;
+        }
+
+        .slide-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.6;
+        }
+
+        .slider-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-family: 'Fredoka One', cursive;
+            cursor: pointer;
+            flex: 1;
+            box-shadow: 0 6px 0 #d35400;
+            transition: all 0.1s;
+        }
+
+        .nav-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #d35400;
+        }
+
+        /* --- Magic Generator Section --- */
+        .generator-section {
+            padding: 80px 20px 120px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+            border-top: 5px dashed #ffd1d8;
+        }
+
+        .generator-box {
+            background: #fff9fa;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 15px 30px rgba(255, 107, 129, 0.15);
+            max-width: 600px;
+            width: 100%;
+            border: 3px solid #ffcbd1;
+        }
+
+        .quote-display {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            border: 2px dashed var(--primary);
+            transition: opacity 0.3s ease;
+        }
+
+        /* Keyframes */
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 1; }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        @keyframes fadeZoom {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <section class="music-section">
+        <h1 class="music-title">A Special Surprise For You! 🎂</h1>
+        <button class="bouncy-btn" id="playBtn">
+            <span>🎁</span> Buka Hadiah & Putar Lagu!
+        </button>
+        <div class="scroll-indicator" id="scrollHint">
+            ⬇️ Yay! Sekarang scroll ke bawah pelan-pelan ya ⬇️
+        </div>
+    </section>
+
+    <section class="hero-section">
+        <div class="main-photo-wrapper">
+            <img src="edited-image.jpg" alt="Birthday Reflection" class="main-photo">
+        </div>
+        <h2 class="hero-text">Happy 25th Birthday!</h2>
+        <p class="hero-subtext">Melihat dirimu sekarang, gadis kecil di cermin itu pasti sangat bangga. Tetaplah menjadi perempuan luar biasa yang kuat, ceria, dan selalu bikin suasana jadi hangat.</p>
+    </section>
+
+    <section class="slider-section">
+        <h2 class="section-title">Special Wishes For You! ✨</h2>
+        <div class="slider-container">
+            
+            <div class="slide active">
+                <img src="https://media.tenor.com/2b_jGgZ_kC0AAAAj/peach-and-goma-peach-cat.gif" alt="Cute Cat Cake">
+                <p class="slide-text">Selamat ulang tahun orang baik! Semoga di umur yang baru ini, kebahagiaanmu makin bertambah dan semua doa baikmu terkabul. 🥳</p>
+            </div>
+            
+            <div class="slide">
+                <img src="https://media.tenor.com/83p1X_0Oq20AAAAj/tkthao219-bubududu.gif" alt="Cute Hug">
+                <p class="slide-text">Jangan lupa bahagia hari ini ya! Kamu pantes dapetin semua hal manis di dunia ini. Virtual hug buat kamu yang lagi ulang tahun! 🤗</p>
+            </div>
+
+            <div class="slide">
+                <img src="https://media.tenor.com/Dnb_TzT2OwcAAAAj/peach-cat-cute.gif" alt="Happy Dance">
+                <p class="slide-text">Cheers to 25 years of awesomeness! Ayo kita rayain hari spesial ini dan ciptain lebih banyak memori seru ke depannya! 💃✨</p>
+            </div>
+
+            <div class="slider-controls">
+                <button class="nav-btn" onclick="changeSlide(-1)">⬅️ Sebelumnya</button>
+                <button class="nav-btn" onclick="changeSlide(1)">Selanjutnya ➡️</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="generator-section">
+        <h2 class="section-title">A Little Magic Jar 💖</h2>
+        <div class="generator-box">
+            <button class="bouncy-btn" id="generateBtn" style="margin: 0 auto; background: linear-gradient(135deg, #ffa502, #ff7f50);">
+                ✨ Pencet Ini Buat Liat Pesan Rahasia ✨
+            </button>
+            <div class="quote-display" id="quoteText">
+                "Klik tombol di atas ya!"
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- LOGIKA MUSIK & CONFETTI ---
+        const playBtn = document.getElementById('playBtn');
+        const bgMusic = document.getElementById('bg-music');
+        const scrollHint = document.getElementById('scrollHint');
+        let isPlaying = false;
+        let confettiFired = false;
+
+        playBtn.addEventListener('click', () => {
+            if (!isPlaying) {
+                bgMusic.play();
+                playBtn.innerHTML = '<span>⏸️</span> Sedang Memutar Lagu...';
+                scrollHint.style.opacity = '1';
+                isPlaying = true;
+                
+                // Tembakkan confetti hanya pada klik pertama
+                if(!confettiFired) {
+                    fireConfetti();
+                    confettiFired = true;
+                }
+            } else {
+                bgMusic.pause();
+                playBtn.innerHTML = '<span>🎵</span> Lanjutkan Lagu';
+                isPlaying = false;
+            }
+        });
+
+        // --- LOGIKA SLIDER CUTE ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+
+        function changeSlide(direction) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + direction + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+
+        // --- LOGIKA GENERATOR KATA PENYEMANGAT ---
+        const quotes = [
+            "Kamu itu perempuan hebat, tangguh, dan selalu punya cara unik buat bikin orang tersenyum.",
+            "Bahkan di saat urusan kerjaan dan administrasi lagi super sibuk, kamu selalu bisa nyelesaiin semuanya dengan keren. Proud of you!",
+            "Jangan pernah lupa kalau kamu itu sangat berharga. Semangat terus ya!",
+            "Tiap hari adalah kesempatan buat bersinar, dan jujur aja, kamu selalu bersinar paling terang!",
+            "Kalau lagi capek, istirahat dulu gpp kok. Kamu udah ngelakuin yang terbaik hari ini.",
+            "Stay sweet, stay strong, and always be the amazing woman that you are!"
+        ];
+
+        const generateBtn = document.getElementById('generateBtn');
+        const quoteText = document.getElementById('quoteText');
+
+        generateBtn.addEventListener('click', () => {
+            quoteText.style.opacity = 0;
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * quotes.length);
+                quoteText.innerText = `"${quotes[randomIndex]}"`;
+                quoteText.style.opacity = 1;
+            }, 300);
+        });
+
+        // --- SCRIPT CONFETTI SEDERHANA ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let confettiArr = [];
+
+        function fireConfetti() {
+            for(let i = 0; i < 150; i++) {
+                confettiArr.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 10 + 5,
+                    color: `hsl(${Math.random() * 360}, 100%, 70%)`,
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rot: Math.random() * 360,
+                    rotSpeed: Math.random() * 10 - 5
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let activeConfetti = false;
+            
+            for(let i = 0; i < confettiArr.length; i++) {
+                let p = confettiArr[i];
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rot += p.rotSpeed;
+                
+                if(p.y < canvas.height) activeConfetti = true;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+                ctx.restore();
+            }
+            
+            if(activeConfetti) requestAnimationFrame(animateConfetti);
+            else ctx.clearRect(0, 0, canvas.width, canvas.height); // Bersihkan kalau sudah selesai
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
